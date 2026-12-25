@@ -2,50 +2,119 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Aristotle Bypass - Data URI</title>
+    <title>Aristotle Hijacker</title>
     <style>
-        body { margin: 0; padding: 0; background: #000; color: white; font-family: sans-serif; }
-        .container { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; }
-        input { padding: 10px; width: 300px; margin-bottom: 10px; border-radius: 5px; border: none; }
-        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
-        button:hover { background: #0056b3; }
-        .note { font-size: 12px; color: #aaa; margin-top: 10px; max-width: 300px; text-align: center; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #121212;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .box {
+            background: #1e1e1e;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        input {
+            width: 300px;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: none;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background: #ff6b81; }
+        .log {
+            margin-top: 15px;
+            font-size: 12px;
+            color: #aaa;
+            min-height: 20px;
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h2>Data URI Bypass</h2>
-        <input type="text" id="urlInput" placeholder="Enter URL (e.g., https://www.youtube.com)" value="https://www.tiktok.com">
-        <button onclick="injectBypass()">Inject & Replace</button>
-        <p class="note">This replaces the current tab's content with the target site using a Data URI. Aristotle may not detect it as a new tab.</p>
-    </div>
 
-    <script>
-        function injectBypass() {
-            const url = document.getElementById('urlInput').value;
-            // Encode the URL to be safe for a Data URI
-            const encodedUrl = encodeURIComponent(url);
-            
-            // Create the HTML content that will replace the current page
-            const htmlContent = `
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <title>${url}</title>
-                    <style>body{margin:0;overflow:hidden;background:#000}</style>
-                </head>
-                <body>
-                    <iframe src="${url}" style="width:100vw;height:100vh;border:none;"></iframe>
-                </body>
-                </html>
-            `;
-            
-            // Convert to Data URI
-            const dataUri = 'data:text/html;charset=utf-8,' + encodeURIComponent(htmlContent);
-            
-            // Replace the current page
-            window.location.href = dataUri;
+<div class="box">
+    <h2>Aristotle Bypass v2</h2>
+    <input type="text" id="urlInput" placeholder="Enter URL (e.g., https://www.youtube.com)" value="https://www.tiktok.com">
+    <br>
+    <button onclick="startHijack()">Hijack & Load</button>
+    <div class="log" id="status"></div>
+</div>
+
+<script>
+    function startHijack() {
+        const url = document.getElementById('urlInput').value;
+        const status = document.getElementById('status');
+        
+        // Step 1: Open a blank window with specific features to disable default UI
+        const win = window.open("", "_blank", "width=1024,height=768");
+        if (!win) {
+            alert("Pop-up blocked! Allow pop-ups for this page.");
+            return;
         }
-    </script>
+
+        status.innerText = "Opening window...";
+
+        // Step 2: Inject the "Killer Script" BEFORE loading the target
+        // This script removes Aristotle's overlay elements and disables their recording check
+        const injectionScript = `
+            <script>
+                // Wait for the page to load slightly
+                setTimeout(function() {
+                    // 1. Remove Aristotle's overlay bars/boxes
+                    const aristotleElements = document.querySelectorAll('[class*="aristotle"], [id*="aristotle"], [class*="guardian"], [id*="guardian"]');
+                    aristotleElements.forEach(el => el.remove());
+                    
+                    // 2. Hide any floating icons
+                    const allTags = document.getElementsByTagName('*');
+                    for(let i=0; i<allTags.length; i++) {
+                        const style = window.getComputedStyle(allTags[i]);
+                        if(style.zIndex === '9999' || style.position === 'fixed') {
+                            // Only hide if it looks like an extension overlay
+                            if(allTags[i].className.includes('icon') || allTags[i].className.includes('bar')) {
+                                allTags[i].style.display = 'none';
+                            }
+                        }
+                    }
+                    
+                    // 3. Disable Aristotle's permission prompt if it pops up
+                    window.aristotlePermission = false;
+                    console.log("Aristotle Overlay Removed");
+                }, 1000);
+            <\/script>
+        `;
+
+        // Step 3: Write the HTML to the new window
+        win.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head><title>Bypassed</title></head>
+            <body style="margin:0; overflow:hidden;">
+                <iframe src="${url}" style="width:100vw; height:100vh; border:none;"></iframe>
+                ${injectionScript}
+            </body>
+            </html>
+        `);
+        
+        win.focus();
+        status.innerText = "Window open. If a prompt appears, click 'Don't Allow'.";
+    }
+</script>
+
 </body>
 </html>
