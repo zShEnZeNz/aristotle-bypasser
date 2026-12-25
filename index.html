@@ -2,63 +2,91 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Aristotle Bypass - Sandboxed</title>
+    <title>Secure Blank</title>
     <style>
-        body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; }
         iframe {
             width: 100vw;
             height: 100vh;
             border: none;
             display: block;
         }
-        .loader {
+        #input-panel {
             position: absolute;
-            top: 50%;
+            top: 20px;
             left: 50%;
-            transform: translate(-50%, -50%);
-            color: white;
-            font-family: sans-serif;
-            pointer-events: none;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 20px;
+            border-radius: 30px;
+            display: flex;
+            gap: 10px;
+            z-index: 9999;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
         }
+        input {
+            background: #333;
+            border: 1px solid #555;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            outline: none;
+            width: 300px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background: #0056b3; }
+        
+        /* Hide input panel after first load if you want it cleaner */
+        .hidden-input { display: none; }
     </style>
 </head>
 <body>
 
-<div class="loader" id="loader">Loading Secure Environment...</div>
+<!-- Input Panel -->
+<div id="input-panel">
+    <input type="text" id="urlInput" placeholder="https://classroom.google.com" value="https://classroom.google.com">
+    <button onclick="loadSite()">Go</button>
+</div>
 
-<!-- 
-  The sandbox attribute is KEY. 
-  It prevents the content inside from accessing the parent window's 
-  Aristotle extension scripts or CSS classes.
--->
-<iframe id="secureFrame" src="" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals"></iframe>
+<!-- The Secure Container -->
+<iframe id="secureFrame" src="about:blank"></iframe>
 
 <script>
-    // Default target: Google Classroom
-    let targetUrl = "https://classroom.google.com";
-    
-    // You can change this URL by editing the variable above or passing ?url=... in the address bar
-    const urlParams = new URLSearchParams(window.location.search);
-    if(urlParams.has('url')) {
-        targetUrl = urlParams.get('url');
+    // Check for URL in parameters (e.g., ?url=...)
+    const params = new URLSearchParams(window.location.search);
+    const initialUrl = params.get('url');
+
+    if (initialUrl) {
+        document.getElementById('urlInput').value = initialUrl;
+        loadSite(initialUrl);
     }
 
-    const frame = document.getElementById('secureFrame');
-    const loader = document.getElementById('loader');
+    function loadSite(urlOverride) {
+        let url = urlOverride || document.getElementById('urlInput').value;
+        
+        // Ensure protocol
+        if (!url.match(/^https?:\/\//)) {
+            url = 'https://' + url;
+        }
 
-    // Set the source
-    frame.src = targetUrl;
-
-    // Hide loader when loaded
-    frame.onload = () => {
-        loader.style.display = 'none';
-        console.log("Bypass Active: Iframe Loaded");
-    };
-
-    // Optional: Prevent Aristotle from stealing focus back to the main tab
-    window.addEventListener('blur', () => {
-        window.focus();
-    });
+        const frame = document.getElementById('secureFrame');
+        
+        // Load the site into the iframe
+        frame.src = url;
+        
+        // Optional: Hide the input bar after successful load
+        setTimeout(() => {
+            document.getElementById('input-panel').classList.add('hidden-input');
+        }, 2000);
+    }
 </script>
 
 </body>
