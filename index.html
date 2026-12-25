@@ -2,92 +2,50 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Secure Blank</title>
+    <title>Aristotle Bypass - Data URI</title>
     <style>
-        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; }
-        iframe {
-            width: 100vw;
-            height: 100vh;
-            border: none;
-            display: block;
-        }
-        #input-panel {
-            position: absolute;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0, 0, 0, 0.8);
-            padding: 10px 20px;
-            border-radius: 30px;
-            display: flex;
-            gap: 10px;
-            z-index: 9999;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-        }
-        input {
-            background: #333;
-            border: 1px solid #555;
-            color: white;
-            padding: 8px 15px;
-            border-radius: 20px;
-            outline: none;
-            width: 300px;
-        }
-        button {
-            background: #007bff;
-            color: white;
-            border: none;
-            padding: 8px 20px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-weight: bold;
-        }
+        body { margin: 0; padding: 0; background: #000; color: white; font-family: sans-serif; }
+        .container { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; }
+        input { padding: 10px; width: 300px; margin-bottom: 10px; border-radius: 5px; border: none; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
         button:hover { background: #0056b3; }
-        
-        /* Hide input panel after first load if you want it cleaner */
-        .hidden-input { display: none; }
+        .note { font-size: 12px; color: #aaa; margin-top: 10px; max-width: 300px; text-align: center; }
     </style>
 </head>
 <body>
+    <div class="container">
+        <h2>Data URI Bypass</h2>
+        <input type="text" id="urlInput" placeholder="Enter URL (e.g., https://www.youtube.com)" value="https://www.tiktok.com">
+        <button onclick="injectBypass()">Inject & Replace</button>
+        <p class="note">This replaces the current tab's content with the target site using a Data URI. Aristotle may not detect it as a new tab.</p>
+    </div>
 
-<!-- Input Panel -->
-<div id="input-panel">
-    <input type="text" id="urlInput" placeholder="https://classroom.google.com" value="https://classroom.google.com">
-    <button onclick="loadSite()">Go</button>
-</div>
-
-<!-- The Secure Container -->
-<iframe id="secureFrame" src="about:blank"></iframe>
-
-<script>
-    // Check for URL in parameters (e.g., ?url=...)
-    const params = new URLSearchParams(window.location.search);
-    const initialUrl = params.get('url');
-
-    if (initialUrl) {
-        document.getElementById('urlInput').value = initialUrl;
-        loadSite(initialUrl);
-    }
-
-    function loadSite(urlOverride) {
-        let url = urlOverride || document.getElementById('urlInput').value;
-        
-        // Ensure protocol
-        if (!url.match(/^https?:\/\//)) {
-            url = 'https://' + url;
+    <script>
+        function injectBypass() {
+            const url = document.getElementById('urlInput').value;
+            // Encode the URL to be safe for a Data URI
+            const encodedUrl = encodeURIComponent(url);
+            
+            // Create the HTML content that will replace the current page
+            const htmlContent = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>${url}</title>
+                    <style>body{margin:0;overflow:hidden;background:#000}</style>
+                </head>
+                <body>
+                    <iframe src="${url}" style="width:100vw;height:100vh;border:none;"></iframe>
+                </body>
+                </html>
+            `;
+            
+            // Convert to Data URI
+            const dataUri = 'data:text/html;charset=utf-8,' + encodeURIComponent(htmlContent);
+            
+            // Replace the current page
+            window.location.href = dataUri;
         }
-
-        const frame = document.getElementById('secureFrame');
-        
-        // Load the site into the iframe
-        frame.src = url;
-        
-        // Optional: Hide the input bar after successful load
-        setTimeout(() => {
-            document.getElementById('input-panel').classList.add('hidden-input');
-        }, 2000);
-    }
-</script>
-
+    </script>
 </body>
 </html>
